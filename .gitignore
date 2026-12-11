@@ -1,4 +1,5 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Chỉ commit những gì cần để chạy hệ thống: mã nguồn, cấu hình build, schema Prisma, tài nguyên public.
 
 # dependencies
 /node_modules
@@ -13,29 +14,73 @@
 # testing
 /coverage
 
-# next.js
+# next.js / build
 /.next/
 /out/
-
-# production
 /build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
+/dist
+*.tsbuildinfo
+next-env.d.ts
 
 # vercel
 .vercel
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# ---------------------------------------------------------------
+# File nhạy cảm
+# ---------------------------------------------------------------
+.env*
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+credentials*.json
+service-account*.json
+
+# ---------------------------------------------------------------
+# Tài liệu, ghi chú, kế hoạch (không cần để chạy hệ thống)
+# ---------------------------------------------------------------
+*.md
+*.mdx
+/docs/
+/notes/
+/plans/
+*plan*.md
+*.plan
+
+# Dữ liệu thiết kế (nguồn logo, mock, đánh giá UI) — bản web đã copy vào src/app và public/icons
+/design/
+/.impeccable/
+
+# ---------------------------------------------------------------
+# Công cụ AI / trình soạn thảo
+# ---------------------------------------------------------------
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+GEMINI.md
+.claude/
+.cursor/
+.cursorrules
+.gemini/
+.codex/
+.github/copilot-instructions.md
+.vscode/
+.idea/
+*.swp
+
+# ---------------------------------------------------------------
+# Log, tạm, hệ điều hành
+# ---------------------------------------------------------------
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+*.tmp
+*.bak
+tmp/
+.DS_Store
+Thumbs.db
+desktop.ini

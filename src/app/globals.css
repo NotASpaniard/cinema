@@ -1,26 +1,276 @@
 @import "tailwindcss";
 
+/*
+ * F.o.X — the animator's desk.
+ * Cool douga paper, blue construction-pencil rulings, graphite ink, one key-line red.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #eef0ea;
+  --paper-hi: #f7f8f4;
+  --paper-lo: #e3e6de;
+  --ink: #232428;
+  --ink-2: #4e525a;
+  --muted: #64686f;
+  --pencil: #2f6be0;
+  --pencil-ink: #2557c8;
+  --rule: rgb(47 107 224 / 0.24);
+  --rule-strong: rgb(47 107 224 / 0.45);
+  --key: #c8302f;
+  --key-hover: #a82526;
+  --ok: #2f7d55;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Sakuga controls take the same palette */
+  --sk-card: var(--paper-hi);
+  --sk-ink: var(--ink);
+  --sk-dim: var(--muted);
+  --sk-soft: #b9ccf2;
+  --sk-pri: var(--key);
+  --sk-pri-ink: var(--ink);
+  --sk-acc: var(--key);
+  --sk-on-pri: #fff;
+
+  --shadow-tone: 35 36 40;
+  color-scheme: light;
+}
+
+/* Night shift at the desk: graphite board, brighter pencil, light ink. */
+:root[data-theme="dark"] {
+  --paper: #17191c;
+  --paper-hi: #1f2226;
+  --paper-lo: #2a2e33;
+  --ink: #e8eae4;
+  --ink-2: #b4b9bf;
+  --muted: #8f949b;
+  --pencil: #6e9bf2;
+  --pencil-ink: #8db0f5;
+  --rule: rgb(110 155 242 / 0.2);
+  --rule-strong: rgb(110 155 242 / 0.4);
+  --key: #cf3a37;
+  --key-hover: #bd2f2c;
+  --ok: #4fae7e;
+  --sk-soft: #3b5fa8;
+  --shadow-tone: 0 0 0;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-paper-hi: var(--paper-hi);
+  --color-paper-lo: var(--paper-lo);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-pencil: var(--pencil);
+  --color-pencil-ink: var(--pencil-ink);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-key: var(--key);
+  --color-key-hover: var(--key-hover);
+  --color-ok: var(--ok);
+  --font-sans: var(--font-ui);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-figures);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--paper);
+  color: var(--ink);
+  scroll-behavior: smooth;
+  scrollbar-color: var(--rule-strong) var(--paper);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui), system-ui, sans-serif;
+  font-feature-settings: "ss01";
+  overflow-x: hidden;
+  caret-color: var(--key);
+}
+
+::selection {
+  background: var(--rule-strong);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--pencil);
+  outline-offset: 3px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 4px rgb(47 107 224 / 0.14);
+}
+
+:root[data-theme="dark"] :focus-visible {
+  box-shadow: 0 0 0 4px rgb(110 155 242 / 0.18);
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+.font-mono,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+/* A sheet of animation paper: brighter than the desk, a pencil hairline, a soft lift. */
+.sheet {
+  background-color: var(--paper-hi);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  box-shadow:
+    0 1px 2px rgb(var(--shadow-tone) / 0.05),
+    0 12px 28px -18px rgb(var(--shadow-tone) / 0.28);
+}
+
+/* Timing-sheet rulings: blue pencil lines every row. */
+.ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 39px,
+    var(--rule) 39px,
+    var(--rule) 40px
+  );
+}
+
+/* The peg bar: Acme holes (slot, round, slot) punched through the sheet. */
+.pegs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pegs > span {
+  display: block;
+  height: 8px;
+  width: 22px;
+  border-radius: 999px;
+  background: var(--paper-lo);
+  box-shadow: inset 0 1px 1px rgb(var(--shadow-tone) / 0.22);
+}
+.pegs > span:nth-child(2) {
+  width: 12px;
+  height: 12px;
+}
+
+/* Field-guide registration ticks on the four corners of a key frame. */
+.regmarks {
+  position: relative;
+  padding: 10px;
+  background:
+    linear-gradient(var(--pencil), var(--pencil)) top left / 14px 1.5px,
+    linear-gradient(var(--pencil), var(--pencil)) top left / 1.5px 14px,
+    linear-gradient(var(--pencil), var(--pencil)) top right / 14px 1.5px,
+    linear-gradient(var(--pencil), var(--pencil)) top right / 1.5px 14px,
+    linear-gradient(var(--pencil), var(--pencil)) bottom left / 14px 1.5px,
+    linear-gradient(var(--pencil), var(--pencil)) bottom left / 1.5px 14px,
+    linear-gradient(var(--pencil), var(--pencil)) bottom right / 14px 1.5px,
+    linear-gradient(var(--pencil), var(--pencil)) bottom right / 1.5px 14px;
+  background-repeat: no-repeat;
+  transition: background-position 220ms var(--ease-out), background-color 220ms var(--ease-out);
+}
+
+.group:hover .regmarks-interactive,
+.group:focus-visible .regmarks-interactive,
+.regmarks-interactive:hover,
+.regmarks-interactive:focus-visible {
+  background-position:
+    2px 2px,
+    2px 2px,
+    calc(100% - 2px) 2px,
+    calc(100% - 2px) 2px,
+    2px calc(100% - 2px),
+    2px calc(100% - 2px),
+    calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 2px) calc(100% - 2px);
+}
+
+/* Expand-on-hover icon pill: collapses label smoothly via CSS Grid without layout jank. */
+.icon-expand-label {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-columns 260ms var(--ease-out),
+    opacity 180ms var(--ease-out),
+    margin-left 260ms var(--ease-out);
+  margin-left: 0;
+}
+
+.icon-expand-label > span {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.icon-expand:hover .icon-expand-label,
+.icon-expand:focus-visible .icon-expand-label,
+.icon-expand[data-expanded="true"] .icon-expand-label {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  margin-left: 0.45rem;
+}
+
+/* Stepped frame blink: animator's exposure indicator on twos (no soft AI pulse). */
+@keyframes frame-blink {
+  0%, 55% {
+    opacity: 1;
+  }
+  56%, 100% {
+    opacity: 0.28;
+  }
+}
+
+.frame-blink {
+  animation: frame-blink 1.4s steps(2, end) infinite;
+}
+
+/* The red pencil circle that marks a choice; drawn on when it appears. */
+.pencil-circle path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: pencil-draw 360ms var(--ease-out) forwards;
+}
+@keyframes pencil-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+}
+
+/* One entrance for the page's main content. */
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.enter {
+  animation: sheet-in 420ms var(--ease-out) both;
+}
+
+/* Theme switch: show the icon for the theme you would switch to. */
+.theme-icon-dark { display: block; }
+.theme-icon-light { display: none; }
+:root[data-theme="dark"] .theme-icon-dark { display: none; }
+:root[data-theme="dark"] .theme-icon-light { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .pencil-circle path,
+  .frame-blink {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+  .icon-expand-label,
+  .regmarks {
+    transition: none !important;
+  }
 }

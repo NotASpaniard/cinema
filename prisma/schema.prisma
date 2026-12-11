@@ -1,0 +1,214 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum MovieStatus {
+  NOW_SHOWING
+  COMING_SOON
+  ENDED
+}
+
+enum SeatType {
+  STANDARD
+  VIP
+  COUPLE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  fullName     String
+  phone        String?
+  role         UserRole  @default(CUSTOMER)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  bookings     Booking[]
+}
+
+model Movie {
+  id            String      @id @default(cuid())
+  slug          String      @unique
+  title         String
+  originalTitle String?
+  description   String
+  director      String
+  cast          String
+  durationMins  Int
+  releaseDate   DateTime
+  genre         String
+  language      String      @default("Phụ đề Việt")
+  ageRating     String      @default("T13")
+  formats       String[]    @default(["2D"])
+  status        MovieStatus @default(NOW_SHOWING)
+  posterUrl     String
+  backdropUrl   String
+  trailerUrl    String?
+  ratingScore   Float       @default(8.0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  showtimes     Showtime[]
+}
+
+model Cinema {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  address   String
+  city      String
+  phone     String?
+  createdAt DateTime @default(now())
+  rooms     Room[]
+}
+
+model Room {
+  id        String     @id @default(cuid())
+  cinemaId  String
+  cinema    Cinema     @relation(fields: [cinemaId], references: [id], onDelete: Cascade)
+  name      String
+  format    String     @default("2D")
+  rows      Int        @default(8)
+  cols      Int        @default(10)
+  seats     Seat[]
+  showtimes Showtime[]
+
+  @@unique([cinemaId, name])
+}
+
+model Seat {
+  id           String        @id @default(cuid())
+  roomId       String
+  room         Room          @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  rowLabel     String
+  seatNumber   Int
+  type         SeatType      @default(STANDARD)
+  bookingSeats BookingSeat[]
+
+  @@unique([roomId, rowLabel, seatNumber])
+}
+
+model Showtime {
+  id           String        @id @default(cuid())
+  movieId      String
+  movie        Movie         @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  roomId       String
+  room         Room          @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  startTime    DateTime
+  endTime      DateTime
+  basePrice    Int
+  format       String        @default("2D")
+  bookings     Booking[]
+  bookingSeats BookingSeat[]
+
+  @@index([movieId, startTime])
+  @@index([roomId, startTime])
+}
+
+model Combo {
+  id            String         @id @default(cuid())
+  name          String
+  description   String
+  price         Int
+  imageUrl      String?
+  isActive      Boolean        @default(true)
+  bookingCombos BookingCombo[]
+}
+
+model Booking {
+  id            String         @id @default(cuid())
+  bookingCode   String         @unique
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  showtimeId    String
+  showtime      Showtime       @relation(fields: [showtimeId], references: [id], onDelete: Cascade)
+  totalAmount   Int
+  status        BookingStatus  @default(PENDING)
+  paymentMethod String?
+  expiresAt     DateTime
+  qrData        String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  seats         BookingSeat[]
+  combos        BookingCombo[]
+  paymentEvents PaymentEvent[]
+
+  @@index([userId, createdAt])
+  @@index([showtimeId, status])
+}
+
+model BookingSeat {
+  id         String   @id @default(cuid())
+  bookingId  String
+  booking    Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  seatId     String
+  seat       Seat     @relation(fields: [seatId], references: [id], onDelete: Cascade)
+  showtimeId String
+  showtime   Showtime @relation(fields: [showtimeId], references: [id], onDelete: Cascade)
+  price      Int
+
+  @@index([showtimeId, seatId])
+}
+
+model BookingCombo {
+  id        String  @id @default(cuid())
+  bookingId String
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  comboId   String
+  combo     Combo   @relation(fields: [comboId], references: [id], onDelete: Cascade)
+  quantity  Int
+  unitPrice Int
+}
+
+enum PaymentEventResult {
+  CONFIRMED
+  LATE_CONFIRMED
+  NEEDS_REFUND
+  INSUFFICIENT_AMOUNT
+  ALREADY_PAID
+  NOT_FOUND
+  NO_CODE
+}
+
+// Mọi giao dịch webhook ngân hàng gửi tới, kể cả giao dịch không khớp đơn nào,
+// để đối soát và hoàn tiền thủ công.
+model PaymentEvent {
+  id          String             @id @default(cuid())
+  externalId  String?            @unique
+  bookingId   String?
+  booking     Booking?           @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  bookingCode String?
+  amount      Int
+  content     String
+  result      PaymentEventResult
+  payload     Json
+  createdAt   DateTime           @default(now())
+
+  @@index([result, createdAt])
+}
+
+// Mỗi dòng là một lần bị tính vào giới hạn tần suất (đăng nhập sai, đăng ký).
+model RateLimitHit {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+  @@index([createdAt])
+}
